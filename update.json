@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "package": "org.fouc.pcport",
+  "latest": {
+    "versionCode": 120,
+    "versionName": "1.0.0",
+    "tag": "v1.0.0",
+    "page": "https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/tag/v1.0.0",
+    "notes": "Первый публичный релиз FlatOut: Ultimate Carnage — Native PC ARM64 Android Port (v1.0.0):\n• Нативный ARM64 движок + DXVK Vulkan 2.4.1 / OpenGL ES 3.2, нативный 3D MSAA, 14 апскейлеров, 2x/3x FrameGen, 4K тени, плотность травы, 4 уровня воды, пресет «Картошка G99»\n• Мультиплеер: Steam Online (AppID 12360), Xenia Netplay, LAN (Zoom_Lan) и XLink Kai — с поддержкой как лицензионных Steam/ZOOM, так и пиратских PC-копий\n• SteamPipe загрузчик (QR / пароль), Steam Cloud синхронизация с ПК, Steam Workshop в лаунчере и в игре\n• Встроенный нативный ARM64-патч Chloe Collection (349 Lua + 44 Enum + 7 хуков), автономное скачивание Chloe v1.83 и сторонних .7z/.zip/.bfs модов без ПК + настраиваемые зеркала\n• Редактор HUD (перемещение и масштаб карты, спидометра, звёзд, кнопок), режим внешнего монитора, встроенная проверка обновлений GitHub",
+    "apk": {
+      "name": "FlatOut-UC-PC-Android.apk",
+      "url": "https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/download/v1.0.0/FlatOut-UC-PC-Android.apk",
+      "size": 80542937,
+      "sha256": "d984b06058cf0805aa7eeb3c5907406c343e639b96d3bdaf28c078d4d3dd78f6",
+      "signer": "7a5ee52c922e1c8ba0268cfd81aaed98cbfa8ad88b65c73fd49839506cb8945f",
+      "minSdk": 30
+    }
+  }
+}
