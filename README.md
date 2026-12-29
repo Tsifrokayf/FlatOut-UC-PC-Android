@@ -1,52 +1,100 @@
-# FlatOut: Ultimate Carnage — Native PC ARM64 Android Port
+<p align="center">
+  <img src="docs/assets/hero-banner.jpg" alt="FlatOut: Ultimate Carnage Native PC ARM64 Port" width="100%" />
+</p>
 
-Нативный порт PC-версии **FlatOut: Ultimate Carnage** для Android (ARM64) от **Tsifrokayf**.
+<p align="center">
+  <b>English</b> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="https://tsifrokayf.github.io/FlatOut-UC-PC-Android/">Project Website</a> ·
+  <a href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest">Download APK</a> ·
+  <a href="https://pay.cloudtips.ru/p/d783fec6">Support the Port</a>
+</p>
 
-> **Важно:** APK не содержит файлов игры. Для запуска требуются оригинальные PC-файлы `FlatOut: Ultimate Carnage` (`Fouc.exe`, `data.bfs`, `streamed.bfs`) — их можно скачать прямо через встроенный Steam-загрузчик в лаунчере (при наличии купленной игры в Steam, AppID `12360`) либо указать папку с установленной PC-копией (Steam Collector's Edition, ZOOM Platform или распакованная NoCD PC-версия).
+<p align="center">
+  <a href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest"><img src="https://img.shields.io/github/v/release/Tsifrokayf/FlatOut-UC-PC-Android?style=flat-square&color=f97316&label=Release" alt="Latest Release" /></a>
+  <a href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases"><img src="https://img.shields.io/github/downloads/Tsifrokayf/FlatOut-UC-PC-Android/total?style=flat-square&color=22c55e&label=Downloads" alt="Downloads" /></a>
+  <img src="https://img.shields.io/badge/Renderer-DXVK%20Vulkan%20%7C%20GLES%203.2-ea580c?style=flat-square" alt="DXVK Vulkan | GLES 3.2" />
+  <img src="https://img.shields.io/badge/Arch-ARM64%20PC%20Port-57534e?style=flat-square" alt="ARM64 PC Port" />
+  <img src="https://img.shields.io/badge/Mods-Workshop%20%2B%20Chloe%20v1.83-d97706?style=flat-square" alt="Workshop + Chloe v1.83" />
+</p>
 
-## Скачать
+# FlatOut: Ultimate Carnage (Native PC ARM64 Port)
 
-Актуальный подписанный APK доступен в разделе [**Releases**](https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest).
-Лаунчер также поддерживает **автоматическую проверку и установку обновлений с GitHub**.
+A native ARM64 Android port of the PC edition of **FlatOut: Ultimate Carnage** by **Tsifrokayf**, running **DXVK 2.4.1 (Direct3D 9 over Vulkan 1.3)** and fallback **OpenGL ES 3.2** with full SteamPipe downloading, PC-compatible Steam Cloud saves, in-game Steam Workshop, 4 multiplayer modes, a built-in native ARM64 patch for **Chloe Collection**, and an in-game Auto-60 FPS benchmark.
 
-## Основные возможности
+> **Important:** The APK contains no copyrighted game files. You need original PC assets (`Fouc.exe`, `data.bfs`, `streamed.bfs`) from your Steam Collector's Edition copy (downloadable directly inside the launcher via SteamPipe, AppID `12360`), ZOOM Platform, or an unpacked NoCD PC installation.
 
-- **Нативный рендер и графика**
-  - **DXVK 2.4.1 (Vulkan 1.3)** и резервный **OpenGL ES 3.2**
-  - Честный масштаб рендера D3D9 (от 40% до 150%), 14 апскейлеров (включая SGSR v2 / FSR / NIS), нативный аппаратный MSAA 3D-сцены без мыла HUD, 2x/3x генерация кадров (FrameGen)
-  - Расширенные настройки: карты теней до 4K, плотность и отключение травы, 4 уровня качества воды, полигоны мира и машин (LOD), дальность прорисовки, пресет **«Картошка G99»** для бюджетных устройств
-  - Мониторинг FPS, CPU/GPU, температуры батареи и анти-троттлинг
-- **Мультиплеер (лицензия и пиратка)**
-  - **Steam Online** (Steamworks CM + Valve SDR P2P, AppID `12360` — доступна после входа в Steam с купленной игрой)
-  - **Xenia Netplay** (онлайн-лобби через Xenia-WebServices + STUN/NAT traversal — работает без Steam)
-  - **LAN (`Zoom_Lan`)** и **XLink Kai** (локальная сеть и туннелирование — работают без Steam)
-- **Steam и облако**
-  - Встроенный загрузчик игры через **SteamPipe** (вход по QR-коду или логину/паролю) с фоновой загрузкой в шторке и докачкой
-  - Полная совместимость сохранений **Steam Cloud** с ПК (`player_<gfwl_id>.sav`) с защитой от перезаписи прогресса
-  - Просмотр, подписка и фоновая загрузка модов **Steam Workshop** в лаунчере и прямо в игре
-- **Сторонние моды и Chloe Collection (без ПК)**
-  - Переключение режимов **«Сток» / «Моды» / «Chloe»** в один клик с изолированными сохранениями
-  - Встроенный нативный ARM64-патч совместимости [**Chloe Collection**](https://gaycoderprincess.github.io/project/chloe-collection) (`349` Lua-функций, `44` константы, 7 рантайм-хуков движка)
-  - Встроенный нативный потоковый распаковщик **`.7z`**, **`.zip`** и **`.bfs`** с автофильтром Windows `.asi/.dll/.exe`
-  - Автономная загрузка Chloe Collection v1.83 и любых модов по URL (Google Drive, Яндекс.Диск, Dropbox, HTTP/HTTPS) + поддержка пользовательских зеркал с проверкой доступности
-- **Управление и интерфейс**
-  - Полная поддержка геймпадов, виброотдачи и сенсорного управления с настройкой размера/прозрачности и скрытием LB/RB при АКПП
-  - Визуальный **редактор HUD** (перемещение и масштабирование карты, спидометра, звёзд и элементов интерфейса)
-  - Режим **внешнего монитора** (телефон как геймпад с телеметрией/картой)
+---
 
-## Совместимость с PC-копиями (включая пиратские / DRM-free)
+## Gameplay & Launcher
 
-- **Steam Collector's Edition** и **ZOOM Platform** — поддерживаются полностью (Steam Online / Steam Cloud / Workshop доступны после входа в Steam).
-- **Пиратские / NoCD репаки** — поддерживаются полностью без входа в Steam (в мультиплеере автоматически доступны Xenia Netplay, LAN и XLink Kai; лаунчер автоматически очищает лишние переводы строк и отсутствующие `.bfs` в `filesystem`/`patch`).
-- **Важно:** требуется распакованный `Fouc.exe` (Steam CE, ZOOM Platform или стандартный NoCD репак). Зашифрованный дисковый SecuROM `Fouc.exe` (2008 DVD без NoCD) несовместим — лаунчер предупредит об этом заранее.
+<p align="center">
+  <img src="docs/assets/showcase-gameplay.jpg" alt="FlatOut: Ultimate Carnage DXVK Vulkan Race, 60 FPS Garage, Launcher, and Graphics Settings" width="100%" />
+</p>
 
-## Требования
+---
 
-- Android 11+ (API 30+), ARM64 (`arm64-v8a`)
-- Vulkan 1.3 (для DXVK) или OpenGL ES 3.2
-- ~4 ГБ свободного места для базовой игры (~12 ГБ при установке Chloe Collection)
+## Steam Workshop, Steam Cloud & Chloe Collection
 
-## Поддержать автора
+<p align="center">
+  <img src="docs/assets/showcase-ecosystem.jpg" alt="In-Game Steam Workshop, Steam Cloud Sync, and Chloe Collection ARM64 Patch" width="100%" />
+</p>
 
-- Автор порта: **Tsifrokayf**
-- Поддержка (CloudTips): https://pay.cloudtips.ru/p/d783fec6
+---
+
+## Key Features
+
+- **Native Graphics Engine (DXVK Vulkan + OpenGL ES 3.2):**
+  - **DXVK 2.4.1 (D3D9 -> Vulkan 1.3)** with **OpenGL ES 3.2** fallback renderer.
+  - True D3D9 render resolution scaling (`40%` to `150%`), **14 upscalers** (OptiScaler, SGSR v2, FSR 1.0, NIS, CAS, and more), native hardware MSAA on 3D geometry without blurring the HUD, and `2x / 3x` Frame Generation.
+  - Deep tuning: shadow maps up to `4K`, grass density slider + full disable, 4 water quality levels, world & car polygon LOD sliders, draw distance, and a **Potato G99** preset targeting 20-30 FPS even on budget SoCs (Helio G99 class).
+  - Live telemetry overlay (FPS, frame time ms, CPU/GPU load & °C, battery °C) with anti-throttling and **In-Game Benchmark + Dynamic Auto-60 FPS**.
+- **Four Multiplayer Modes (Steam + DRM-Free / NoCD):**
+  - **Steam Online:** Official Steamworks CM + Valve SDR P2P (`AppID 12360`, requires owned Steam copy).
+  - **Xenia Netplay:** Online lobbies via Xenia-WebServices + STUN/NAT traversal (works without Steam).
+  - **LAN (`Zoom_Lan`)** and **XLink Kai:** Local network play and tunneling (works without Steam).
+- **SteamPipe, Steam Cloud & Steam Workshop:**
+  - Built-in **SteamPipe** downloader with QR code or username/password login, background progress notification, automatic reconnect resume, and verification.
+  - Full PC-compatible **Steam Cloud** save sync (`player_<gfwl_id>.sav`) with overwrite protection.
+  - Browse, subscribe, and download **Steam Workshop** mods both in the launcher and live inside the game.
+- **Standalone Mods & Native Chloe Collection Patch (No PC Needed):**
+  - One-tap profile switching between **Stock**, **Mods**, and **Chloe** with isolated save slots.
+  - Built-in native ARM64 compatibility patch for [**Chloe Collection**](https://gaycoderprincess.github.io/project/chloe-collection) (`349` Lua functions, `44` constants, `7` engine runtime hooks).
+  - Native streaming `.7z`, `.zip`, and `.bfs` unpacker with automatic filtering of Windows `.asi / .dll / .exe` files.
+  - Direct in-app download of Chloe Collection v1.83 or custom mods by URL (Google Drive, Yandex Disk, Dropbox, HTTP/HTTPS) plus custom mirror support with health checks.
+- **Controls, Visual HUD Editor & External Display:**
+  - Full gamepad support with rumble and customizable touch controls (size, opacity, automatic hiding of LB/RB when using automatic transmission).
+  - Visual **HUD Editor** to move and scale the minimap, speedometer, stunt stars, and HUD panels.
+  - External monitor mode (use phone as a telemetry & map controller).
+- **Built-In GitHub Auto-Updater:**
+  - Automatic startup check, global update banner across launcher tabs, 3-tier fallback (`update.json` -> CDN -> GitHub API), and direct in-app APK installation (`ApkInstallReceiver`, Android 11-17 compatible).
+
+---
+
+## PC Copy & Multiplayer Compatibility
+
+| PC Source | Launch & Saves | Steam Online / Cloud / Workshop | Xenia Netplay / LAN / XLink Kai | Chloe Collection Patch |
+| --- | :---: | :---: | :---: | :---: |
+| **Steam Collector's Edition** | Yes | Yes (after Steam sign-in) | Yes | Yes |
+| **ZOOM Platform (DRM-Free)** | Yes | With Steam account | Yes | Yes |
+| **Unpacked NoCD PC Copy** | Yes (auto-cleans `filesystem`/`patch`) | No | Yes | Yes |
+| **Encrypted 2008 SecuROM DVD** | Not supported (launcher warns) | No | No | No |
+
+---
+
+## Requirements & Installation
+
+- **OS & CPU:** Android 11+ (API 30+), ARM64 (`arm64-v8a`)
+- **GPU:** Vulkan 1.3 (recommended for DXVK) or OpenGL ES 3.2
+- **Storage:** ~4 GB free for base game (~12 GB with Chloe Collection installed)
+
+1. Download **`FlatOut-UC-PC-Android.apk`** from the [Latest Release](https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest) or the [Project Website](https://tsifrokayf.github.io/FlatOut-UC-PC-Android/).
+2. Open the launcher and supply the PC game files via **Download from Steam** (`AppID 12360`), **Folder...**, or **ZIP archive...**.
+3. Pick your graphics profile (or run **In-Game Benchmark** for Auto-60 FPS) and tap **Play**.
+
+---
+
+## Support
+
+- **Author:** [Tsifrokayf](https://github.com/Tsifrokayf)
+- **Support Development (CloudTips):** https://pay.cloudtips.ru/p/d783fec6

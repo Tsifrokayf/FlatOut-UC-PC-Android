@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0c0b0a" />
+  <title>FlatOut: Ultimate Carnage - Native PC ARM64 Port</title>
+  <meta name="description" content="Native PC ARM64 Android port of FlatOut: Ultimate Carnage by Tsifrokayf. DXVK 2.4.1 Vulkan, 14 upscalers, SteamPipe & Steam Cloud, Workshop, Xenia Netplay/LAN/XLink Kai, and native Chloe Collection ARM64 patch." />
+  <meta property="og:title" content="FlatOut: Ultimate Carnage - Native PC ARM64 Port" />
+  <meta property="og:description" content="DXVK Vulkan 60 FPS, direct SteamPipe downloader, PC-compatible Steam Cloud, Workshop, 4 multiplayer modes, and Chloe Collection v1.83 ARM64 patch." />
+  <meta property="og:image" content="https://tsifrokayf.github.io/FlatOut-UC-PC-Android/assets/hero-banner.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0b0a;
+      --bg-elev: #141210;
+      --bg-panel: #1a1714;
+      --bg-hover: #241f1b;
+      --line: #2d2620;
+      --line-strong: #493a2e;
+      --ink: #f5f1ec;
+      --ink-muted: #b8aba0;
+      --ink-dim: #8f8277;
+      --accent: #f97316;
+      --accent-bright: #fb923c;
+      --accent-ink: #170a02;
+      --accent-soft: #2e190b;
+      --green: #4ade80;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --z-sticky: 20;
+      --z-modal: 40;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --font-sans: "Exo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --container: 1180px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      z-index: var(--z-modal);
+    }
+    .skip-link:focus { left: 16px; }
+
+    .wrap {
+      width: min(100% - 40px, var(--container));
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      height: 70px;
+      background: rgba(12, 11, 10, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.04rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .nav-links a {
+      padding: 6px 2px;
+      white-space: nowrap;
+      transition: color 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:hover { color: var(--ink); }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .lang-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), color 180ms var(--ease-out);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover { background: var(--accent-bright); }
+    }
+    .btn-secondary {
+      background: var(--bg-panel);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-secondary:hover { background: var(--bg-hover); border-color: var(--accent); }
+    }
+    .btn-quiet {
+      background: transparent;
+      border-color: var(--line);
+      color: var(--ink-muted);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-quiet:hover { color: var(--ink); border-color: var(--line-strong); }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: min(680px, calc(100dvh - 70px));
+      display: flex;
+      align-items: center;
+      padding: 64px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% center;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(12, 11, 10, 0.96) 0%, rgba(12, 11, 10, 0.86) 44%, rgba(12, 11, 10, 0.34) 76%, rgba(12, 11, 10, 0.2) 100%),
+        linear-gradient(180deg, rgba(12, 11, 10, 0.24) 0%, rgba(12, 11, 10, 0.88) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+    }
+    .hero-kicker {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.35rem, 5vw, 3.95rem);
+      font-weight: 800;
+      line-height: 1.07;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+    .hero-lead {
+      margin: 0 0 28px;
+      font-size: 1.1rem;
+      color: var(--ink-muted);
+      max-width: 54ch;
+      text-wrap: pretty;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .release-meta {
+      margin: 16px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+      min-height: 1.4em;
+    }
+
+    /* Sections */
+    section { padding: 80px 0; }
+    .section-border { border-bottom: 1px solid var(--line); }
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .section-lead {
+      margin: 0;
+      font-size: 1.03rem;
+      color: var(--ink-muted);
+      max-width: 62ch;
+      text-wrap: pretty;
+    }
+
+    /* Asymmetric Engine Band */
+    .cap-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .cap-feature-shot {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elev);
+      margin: 0;
+    }
+    .cap-feature-shot img { width: 100%; }
+    .cap-caption {
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--line);
+    }
+    .cap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .cap-list li {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .cap-list li:first-child { padding-top: 0; }
+    .cap-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .cap-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      margin-top: 2px;
+    }
+    .cap-list h3 {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .cap-list p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      text-wrap: pretty;
+    }
+
+    /* Compatibility & Multiplayer Matrix Band */
+    .matrix-band { background: var(--bg-elev); }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .table-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .compat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .compat-table th {
+      text-align: left;
+      padding: 0 10px 12px 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      border-bottom: 1px solid var(--line-strong);
+    }
+    .compat-table td {
+      padding: 13px 10px 13px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .compat-table tbody tr:last-child td { border-bottom: 0; }
+    .compat-yes { color: var(--green); font-weight: 700; }
+    .compat-no { color: var(--ink-dim); }
+    .matrix-note {
+      margin: 16px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Shot buttons */
+    .shot-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .shot-button:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+    }
+    .shot-button:active { transform: scale(0.985); }
+    .shot-button img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .shot-caption {
+      display: block;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      border-top: 1px solid var(--line);
+    }
+    .gallery-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    /* Gallery Grid (Asymmetric: 2 wide top + 3 bottom) */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 20px;
+    }
+    .gallery-item-wide { grid-column: span 3; }
+    .gallery-item-third { grid-column: span 2; }
+
+    /* Setup & Mods Tabs */
+    .install-shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .tab-btn:hover:not([aria-selected="true"]) {
+        background: var(--bg-panel);
+        color: var(--ink);
+      }
+    }
+    .tab-panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+    .tab-panel[hidden] { display: none; }
+    .tab-panel h3 {
+      margin: 0 0 10px;
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+    .tab-panel p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      max-width: 64ch;
+    }
+    .step-list {
+      margin: 0;
+      padding: 0 0 0 22px;
+      display: grid;
+      gap: 10px;
+      color: var(--ink);
+    }
+    .req-strip {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-panel);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+    .req-strip strong { color: var(--ink); font-weight: 700; }
+
+    /* Footer */
+    .site-footer {
+      padding: 48px 0 56px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-elev);
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+    }
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 22px;
+      font-weight: 600;
+    }
+    .footer-links a {
+      color: var(--ink);
+      transition: color 160ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover { color: var(--accent-bright); }
+    }
+    .footer-legal {
+      margin: 18px 0 0;
+      max-width: 72ch;
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+    }
+
+    /* Native Lightbox Dialog */
+    dialog.lightbox {
+      margin: auto;
+      padding: 0;
+      max-width: min(94vw, 1320px);
+      max-height: 92dvh;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-elev);
+      color: var(--ink);
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    dialog.lightbox[open] {
+      opacity: 1;
+      transform: scale(1);
+    }
+    @starting-style {
+      dialog.lightbox[open] {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+    dialog.lightbox:modal { overscroll-behavior: contain; }
+    dialog.lightbox::backdrop {
+      background: rgba(8, 7, 6, 0.86);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .lightbox-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .lightbox-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-panel);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+    }
+    .lightbox-stage {
+      padding: 12px;
+      background: #070605;
+      display: flex;
+      justify-content: center;
+    }
+    .lightbox-stage img {
+      max-height: calc(92dvh - 88px);
+      width: auto;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .cap-layout, .matrix-grid, .install-shell { grid-template-columns: 1fr; }
+      .tab-list { flex-direction: row; flex-wrap: wrap; }
+      .tab-btn { width: auto; flex: 1 1 170px; }
+      .gallery-item-wide, .gallery-item-third { grid-column: span 3; }
+    }
+    @media (max-width: 680px) {
+      section { padding: 56px 0; }
+      .hero { min-height: auto; padding: 48px 0 56px; }
+      .hero-bg img { object-position: 70% center; opacity: 0.48; }
+      .gallery-item-wide, .gallery-item-third { grid-column: span 6; }
+      .header-cta { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .btn, .shot-button, .tab-btn, .table-card, dialog.lightbox {
+        border: 1px solid ButtonText;
+      }
+      .btn-primary {
+        background: Highlight;
+        color: HighlightText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/app-icon.png" alt="" width="34" height="34" />
+        <span>FLATOUT UC · ARM64</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#multiplayer" data-i18n="nav_mp">Multiplayer</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+        <a class="btn btn-primary header-cta" id="headerDownloadBtn" href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest">
+          <i class="ti ti-download" aria-hidden="true"></i>
+          <span data-i18n="nav_download">Download APK</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <img src="assets/hero-art.jpg" alt="" width="1600" height="900" fetchpriority="high" />
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="wrap">
+        <div class="hero-content">
+          <p class="hero-kicker" data-i18n="hero_kicker">Native PC ARM64 Vulkan Port</p>
+          <h1 data-i18n="hero_title">FlatOut: Ultimate Carnage on ARM64</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            Native Android ARM64 port of the PC edition with DXVK 2.4.1 Vulkan, 14 upscalers, SteamPipe & PC Steam Cloud, in-game Workshop, 4 multiplayer modes, and native Chloe Collection ARM64 patch.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" id="heroDownloadBtn" href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases/latest">
+              <i class="ti ti-download" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_dl">Download Latest APK</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android" target="_blank" rel="noopener">
+              <i class="ti ti-brand-github" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_gh">GitHub Repository</span>
+            </a>
+            <a class="btn btn-quiet" href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener">
+              <i class="ti ti-heart" aria-hidden="true"></i>
+              <span data-i18n="hero_cta_donate">Support</span>
+            </a>
+          </div>
+          <p class="release-meta" id="releaseMeta" aria-live="polite" data-i18n="release_loading">
+            Checking latest GitHub release...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="feat_title">Full PC carnage tuned for mobile GPUs</h2>
+          <p class="section-lead" data-i18n="feat_lead">
+            From budget Helio G99 devices running the Potato preset up to flagship Snapdragon tablets at 60-120 FPS with 4K shadows, native MSAA, and FrameGen.
+          </p>
+        </div>
+
+        <div class="cap-layout">
+          <figure class="cap-feature-shot">
+            <img src="assets/screen-race.jpg" alt="FlatOut Ultimate Carnage running on DXVK Vulkan with OptiScaler and DLAA AI" width="1440" height="660" loading="lazy" />
+            <figcaption class="cap-caption" data-i18n="feat_shot_cap">
+              Live race running natively via DXVK 2.4.1 Vulkan with true D3D9 render scaling, OptiScaler + AdaptSharp, DLAA AI, and customizable touch pedals.
+            </figcaption>
+          </figure>
+
+          <ul class="cap-list">
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-flame"></i></span>
+              <div>
+                <h3 data-i18n="f1_t">DXVK 2.4.1 Vulkan, 14 Upscalers & Auto-60</h3>
+                <p data-i18n="f1_d">Real D3D9 render scale (40%-150%), SGSR v2 / FSR / OptiScaler / NIS, native 3D MSAA without HUD blur, 2x/3x FrameGen, 4K shadow maps, and an in-game benchmark with dynamic Auto-60 FPS.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-brand-steam"></i></span>
+              <div>
+                <h3 data-i18n="f2_t">SteamPipe, Steam Cloud & In-Game Workshop</h3>
+                <p data-i18n="f2_d">Download your owned Steam copy directly on the device (QR or password), sync saves with PC Steam Cloud, and subscribe/install Workshop mods live inside the game.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-puzzle"></i></span>
+              <div>
+                <h3 data-i18n="f3_t">Native Chloe Collection ARM64 Patch</h3>
+                <p data-i18n="f3_d">One-tap switching between Stock, Mods, and Chloe profiles with isolated saves, 349 Lua hooks, streaming .7z/.zip/.bfs unpacker, and direct URL/mirror download without a PC.</p>
+              </div>
+            </li>
+            <li>
+              <span class="cap-icon" aria-hidden="true"><i class="ti ti-device-gamepad-2"></i></span>
+              <div>
+                <h3 data-i18n="f4_t">Visual HUD Editor, Gamepads & Auto-Updates</h3>
+                <p data-i18n="f4_d">Drag and resize the minimap, speedometer, and stunt stars. Full gamepad rumble, external monitor mode, and automatic in-app GitHub APK updates on Android 11-17.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border matrix-band" id="multiplayer">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="hero-kicker" data-i18n="mp_kicker">Steam & DRM-Free ready</p>
+          <h2 data-i18n="mp_title">Four multiplayer backends & PC copy matrix</h2>
+          <p class="section-lead" data-i18n="mp_lead">
+            Play official Steamworks lobbies with PC and Android players, or jump into Xenia Netplay, LAN (Zoom_Lan), and XLink Kai without needing a Steam account.
+          </p>
+        </div>
+
+        <div class="matrix-grid">
+          <div class="table-card">
+            <table class="compat-table">
+              <thead>
+                <tr>
+                  <th data-i18n="mt_src">PC Copy</th>
+                  <th data-i18n="mt_steam">Steam Online & Cloud</th>
+                  <th data-i18n="mt_alt">Xenia / LAN / Kai</th>
+                  <th data-i18n="mt_chloe">Chloe Patch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="mt_r1">Steam Collector's Edition</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                </tr>
+                <tr>
+                  <td data-i18n="mt_r2">ZOOM Platform (DRM-Free)</td>
+                  <td data-i18n="mt_opt">With Steam account</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                </tr>
+                <tr>
+                  <td data-i18n="mt_r3">Unpacked NoCD PC Copy</td>
+                  <td class="compat-no" data-i18n="mt_no">No</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                  <td class="compat-yes" data-i18n="mt_yes">Supported</td>
+                </tr>
+                <tr>
+                  <td data-i18n="mt_r4">Encrypted 2008 SecuROM DVD</td>
+                  <td class="compat-no" data-i18n="mt_no">No</td>
+                  <td class="compat-no" data-i18n="mt_no">No</td>
+                  <td class="compat-no" data-i18n="mt_no">No</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="matrix-note" data-i18n="mp_note">
+              For DRM-free or NoCD installs, the launcher automatically cleans stale filesystem/patch entries and unlocks Xenia Netplay, LAN, and XLink Kai automatically.
+            </p>
+          </div>
+
+          <button type="button" class="shot-button" data-gallery-idx="5">
+            <img src="assets/screen-cloud.jpg" alt="In-game Steam Account and Steam Cloud sync panel" width="1440" height="660" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="mp_shot_t">Steam Account, QR Login & PC Steam Cloud</span>
+              <span class="gallery-sub" data-i18n="mp_shot_d">Download/upload saves directly with overwrite protection</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-border" id="screenshots">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="gal_title">Captured on real Android hardware</h2>
+          <p class="section-lead" data-i18n="gal_lead">
+            Select any image to inspect in full resolution. All screenshots are captured directly from OnePlus and Xiaomi Pad 5 running FlatOut-UC-PC-Android.apk.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <button type="button" class="shot-button gallery-item-wide" data-gallery-idx="1">
+            <img src="assets/screen-garage.jpg" alt="FlatOut Ultimate Carnage 60.8 FPS garage menu with 4K HUD mod" width="1440" height="660" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g1_t">60.8 FPS Garage & 4K HUD Mod</span>
+              <span class="gallery-sub" data-i18n="g1_d">Native 2354x1080 DXVK Vulkan with 16x AF and translucent gamepad overlay</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-wide" data-gallery-idx="2">
+            <img src="assets/screen-launcher.jpg" alt="FlatOut Android Launcher home screen" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g2_t">Launcher Hub & Netplay Switcher</span>
+              <span class="gallery-sub" data-i18n="g2_d">SteamPipe download, Folder/ZIP import, Steam / Xenia / LAN / XLink Kai, GitHub updates</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="3">
+            <img src="assets/screen-graphics.jpg" alt="Graphics settings, upscalers, and in-game Auto-60 benchmark" width="1440" height="900" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g3_t">Graphics & Auto-60 Benchmark</span>
+              <span class="gallery-sub" data-i18n="g3_d">DXVK Vulkan / GLES 3.2, 14 upscalers, Auto 30/60/120, Potato G99</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="4">
+            <img src="assets/screen-workshop.jpg" alt="In-game Steam Workshop browser" width="1440" height="660" loading="lazy" />
+            <span class="shot-caption">
+              <span data-i18n="g4_t">In-Game Steam Workshop</span>
+              <span class="gallery-sub" data-i18n="g4_d">Search, subscribe, and download mods directly inside FlatOut</span>
+            </span>
+          </button>
+
+          <button type="button" class="shot-button gallery-item-third" data-gallery-idx="6">
+            <img src="assets/screen-chloe.jpg" alt="Mobile launcher showing Chloe Collection ARM64 patch and Steam Online" width="900" height="1960" loading="lazy" style="object-position: center 65%;" />
+            <span class="shot-caption">
+              <span data-i18n="g6_t">Chloe Collection ARM64 Patch</span>
+              <span class="gallery-sub" data-i18n="g6_d">Stock / Mods / Chloe profiles with built-in .7z URL installer</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 data-i18n="inst_title">Setup, mods & multiplayer quickstart</h2>
+          <p class="section-lead" data-i18n="inst_lead">
+            Install the signed APK and supply your PC FlatOut: Ultimate Carnage assets from Steam or local storage.
+          </p>
+        </div>
+
+        <div class="install-shell">
+          <div class="tab-list" role="tablist" aria-label="Setup guide">
+            <button type="button" class="tab-btn" role="tab" id="tab-steam" aria-controls="panel-steam" aria-selected="true">
+              <i class="ti ti-brand-steam" aria-hidden="true"></i>
+              <span data-i18n="t_steam">Steam Direct</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-local" aria-controls="panel-local" aria-selected="false">
+              <i class="ti ti-folder" aria-hidden="true"></i>
+              <span data-i18n="t_local">Folder or ZIP</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-mods" aria-controls="panel-mods" aria-selected="false">
+              <i class="ti ti-puzzle" aria-hidden="true"></i>
+              <span data-i18n="t_mods">Workshop & Chloe</span>
+            </button>
+            <button type="button" class="tab-btn" role="tab" id="tab-mp" aria-controls="panel-mp" aria-selected="false">
+              <i class="ti ti-world" aria-hidden="true"></i>
+              <span data-i18n="t_mp">Multiplayer</span>
+            </button>
+          </div>
+
+          <div>
+            <div class="tab-panel" role="tabpanel" id="panel-steam" aria-labelledby="tab-steam">
+              <h3 data-i18n="p_steam_t">Download straight from Steam via SteamPipe</h3>
+              <p data-i18n="p_steam_d">No PC required if you own FlatOut: Ultimate Carnage Collector's Edition on Steam (AppID 12360).</p>
+              <ol class="step-list">
+                <li data-i18n="p_steam_1">Install FlatOut-UC-PC-Android.apk and open the launcher.</li>
+                <li data-i18n="p_steam_2">Tap Download from Steam and sign in with Steam Mobile QR code or credentials.</li>
+                <li data-i18n="p_steam_3">Download continues in the background with notification progress and automatic resume on disconnect.</li>
+                <li data-i18n="p_steam_4">Sign-in also unlocks PC-compatible Steam Cloud saves, Steam Workshop, and Steam Online lobbies.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-local" aria-labelledby="tab-local" hidden>
+              <h3 data-i18n="p_local_t">Point to an existing PC folder or ZIP archive</h3>
+              <p data-i18n="p_local_d">Works with Steam CE, ZOOM Platform, or standard unpacked NoCD PC installations.</p>
+              <ol class="step-list">
+                <li data-i18n="p_local_1">Copy your PC folder containing Fouc.exe, data.bfs, and streamed.bfs (or a ZIP archive) onto device storage.</li>
+                <li data-i18n="p_local_2">Tap Folder... or ZIP archive... on the launcher Game tab and select it.</li>
+                <li data-i18n="p_local_3">Pick DXVK Vulkan (recommended) or OpenGL ES 3.2, optionally run In-Game Benchmark, and tap Play.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-mods" aria-labelledby="tab-mods" hidden>
+              <h3 data-i18n="p_mods_t">Install Steam Workshop mods or Chloe Collection v1.83</h3>
+              <p data-i18n="p_mods_d">Keep your Stock career clean while switching freely to Mods or the full Chloe Collection overhaul.</p>
+              <ol class="step-list">
+                <li data-i18n="p_mods_1">For Steam Workshop, open the Mods tab (in launcher or in-game), browse popular mods, and tap Subscribe.</li>
+                <li data-i18n="p_mods_2">For Chloe Collection, open Mods -> Chloe Setup and install directly from URL or local .7z/.zip archive (no PC needed).</li>
+                <li data-i18n="p_mods_3">The native ARM64 Chloe patch automatically filters Windows DLLs and activates 349 Lua hooks with isolated saves.</li>
+              </ol>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" id="panel-mp" aria-labelledby="tab-mp" hidden>
+              <h3 data-i18n="p_mp_t">Choose the right multiplayer mode for your session</h3>
+              <p data-i18n="p_mp_d">Switch between all four backends directly on the launcher Game tab before launching.</p>
+              <ol class="step-list">
+                <li data-i18n="p_mp_1">Steam Online: official Valve SDR P2P lobbies with PC and Android players (requires owned Steam game).</li>
+                <li data-i18n="p_mp_2">Xenia Netplay: online multiplayer over Xenia-WebServices + STUN/NAT traversal, works on any PC copy without Steam.</li>
+                <li data-i18n="p_mp_3">LAN (Zoom_Lan) & XLink Kai: direct local Wi-Fi play or tunneled global lobbies without Steam.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="req-strip">
+          <div><strong data-i18n="req_os_l">OS & CPU:</strong> <span data-i18n="req_os_v">Android 11+ (API 30+), ARM64</span></div>
+          <div><strong data-i18n="req_gpu_l">Graphics:</strong> <span data-i18n="req_gpu_v">Vulkan 1.3 (DXVK) or OpenGL ES 3.2</span></div>
+          <div><strong data-i18n="req_disk_l">Storage:</strong> <span data-i18n="req_disk_v">~4 GB base (~12 GB with Chloe Collection)</span></div>
+          <div><strong data-i18n="req_files_l">Game files:</strong> <span data-i18n="req_files_v">Unpacked PC Fouc.exe + .bfs assets</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <strong style="color: var(--ink);">FlatOut: Ultimate Carnage PC ARM64 Port by Tsifrokayf</strong>
+          <div style="margin-top: 6px;" data-i18n="foot_credits">
+            Built with DXVK 2.4.1 Vulkan, native ARM64 Chloe Collection patch, and GitHub auto-updates.
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/Tsifrokayf/FlatOut-UC-PC-Android/releases" target="_blank" rel="noopener" data-i18n="foot_releases">Releases</a>
+          <a href="https://gaycoderprincess.github.io/project/chloe-collection" target="_blank" rel="noopener">Chloe Collection</a>
+          <a href="https://pay.cloudtips.ru/p/d783fec6" target="_blank" rel="noopener" data-i18n="foot_donate">Support (CloudTips)</a>
+        </div>
+      </div>
+
+      <p class="footer-legal" data-i18n="foot_legal">
+        No copyrighted FlatOut: Ultimate Carnage assets are distributed in this repository or APK. FlatOut is a trademark of its respective rights holders; this project is an independent community port.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Accessible Native Lightbox Dialog with closedby="any" + Safari fallback -->
+  <dialog class="lightbox" id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-bar">
+      <h2 class="lightbox-title" id="lightboxTitle">Screenshot</h2>
+      <div class="lightbox-controls">
+        <button type="button" class="icon-btn" id="lbPrev" aria-label="Previous screenshot">
+          <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" id="lbNext" aria-label="Next screenshot">
+          <i class="ti ti-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-btn" id="lbClose" aria-label="Close preview">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="" />
+    </div>
+  </dialog>
+
+  <script>
+    const REPO = "Tsifrokayf/FlatOut-UC-PC-Android";
+    const FALLBACK_RELEASE_URL = `https://github.com/${REPO}/releases/latest`;
+
+    const I18N = {
+      en: {
+        skip: "Skip to content",
+        nav_features: "Features",
+        nav_mp: "Multiplayer",
+        nav_screens: "Screenshots",
+        nav_install: "Install",
+        nav_download: "Download APK",
+        hero_kicker: "Native PC ARM64 Vulkan Port",
+        hero_title: "FlatOut: Ultimate Carnage on ARM64",
+        hero_lead: "Native Android ARM64 port of the PC edition with DXVK 2.4.1 Vulkan, 14 upscalers, SteamPipe & PC Steam Cloud, in-game Workshop, 4 multiplayer modes, and native Chloe Collection ARM64 patch.",
+        hero_cta_dl: "Download Latest APK",
+        hero_cta_gh: "GitHub Repository",
+        hero_cta_donate: "Support",
+        release_loading: "Checking latest GitHub release...",
+        release_fallback: "Latest release: FlatOut-UC-PC-Android.apk on GitHub Releases",
+        feat_title: "Full PC carnage tuned for mobile GPUs",
+        feat_lead: "From budget Helio G99 devices running the Potato preset up to flagship Snapdragon tablets at 60-120 FPS with 4K shadows, native MSAA, and FrameGen.",
+        feat_shot_cap: "Live race running natively via DXVK 2.4.1 Vulkan with true D3D9 render scaling, OptiScaler + AdaptSharp, DLAA AI, and customizable touch pedals.",
+        f1_t: "DXVK 2.4.1 Vulkan, 14 Upscalers & Auto-60",
+        f1_d: "Real D3D9 render scale (40%-150%), SGSR v2 / FSR / OptiScaler / NIS, native 3D MSAA without HUD blur, 2x/3x FrameGen, 4K shadow maps, and an in-game benchmark with dynamic Auto-60 FPS.",
+        f2_t: "SteamPipe, Steam Cloud & In-Game Workshop",
+        f2_d: "Download your owned Steam copy directly on the device (QR or password), sync saves with PC Steam Cloud, and subscribe/install Workshop mods live inside the game.",
+        f3_t: "Native Chloe Collection ARM64 Patch",
+        f3_d: "One-tap switching between Stock, Mods, and Chloe profiles with isolated saves, 349 Lua hooks, streaming .7z/.zip/.bfs unpacker, and direct URL/mirror download without a PC.",
+        f4_t: "Visual HUD Editor, Gamepads & Auto-Updates",
+        f4_d: "Drag and resize the minimap, speedometer, and stunt stars. Full gamepad rumble, external monitor mode, and automatic in-app GitHub APK updates on Android 11-17.",
+        mp_kicker: "Steam & DRM-Free ready",
+        mp_title: "Four multiplayer backends & PC copy matrix",
+        mp_lead: "Play official Steamworks lobbies with PC and Android players, or jump into Xenia Netplay, LAN (Zoom_Lan), and XLink Kai without needing a Steam account.",
+        mt_src: "PC Copy",
+        mt_steam: "Steam Online & Cloud",
+        mt_alt: "Xenia / LAN / Kai",
+        mt_chloe: "Chloe Patch",
+        mt_r1: "Steam Collector's Edition",
+        mt_r2: "ZOOM Platform (DRM-Free)",
+        mt_r3: "Unpacked NoCD PC Copy",
+        mt_r4: "Encrypted 2008 SecuROM DVD",
+        mt_yes: "Supported",
+        mt_opt: "With Steam account",
+        mt_no: "No",
+        mp_note: "For DRM-free or NoCD installs, the launcher automatically cleans stale filesystem/patch entries and unlocks Xenia Netplay, LAN, and XLink Kai automatically.",
+        mp_shot_t: "Steam Account, QR Login & PC Steam Cloud",
+        mp_shot_d: "Download/upload saves directly with overwrite protection",
+        gal_title: "Captured on real Android hardware",
+        gal_lead: "Select any image to inspect in full resolution. All screenshots are captured directly from OnePlus and Xiaomi Pad 5 running FlatOut-UC-PC-Android.apk.",
+        g1_t: "60.8 FPS Garage & 4K HUD Mod",
+        g1_d: "Native 2354x1080 DXVK Vulkan with 16x AF and translucent gamepad overlay",
+        g2_t: "Launcher Hub & Netplay Switcher",
+        g2_d: "SteamPipe download, Folder/ZIP import, Steam / Xenia / LAN / XLink Kai, GitHub updates",
+        g3_t: "Graphics & Auto-60 Benchmark",
+        g3_d: "DXVK Vulkan / GLES 3.2, 14 upscalers, Auto 30/60/120, Potato G99",
+        g4_t: "In-Game Steam Workshop",
+        g4_d: "Search, subscribe, and download mods directly inside FlatOut",
+        g6_t: "Chloe Collection ARM64 Patch",
+        g6_d: "Stock / Mods / Chloe profiles with built-in .7z URL installer",
+        inst_title: "Setup, mods & multiplayer quickstart",
+        inst_lead: "Install the signed APK and supply your PC FlatOut: Ultimate Carnage assets from Steam or local storage.",
+        t_steam: "Steam Direct",
+        t_local: "Folder or ZIP",
+        t_mods: "Workshop & Chloe",
+        t_mp: "Multiplayer",
+        p_steam_t: "Download straight from Steam via SteamPipe",
+        p_steam_d: "No PC required if you own FlatOut: Ultimate Carnage Collector's Edition on Steam (AppID 12360).",
+        p_steam_1: "Install FlatOut-UC-PC-Android.apk and open the launcher.",
+        p_steam_2: "Tap Download from Steam and sign in with Steam Mobile QR code or credentials.",
+        p_steam_3: "Download continues in the background with notification progress and automatic resume on disconnect.",
+        p_steam_4: "Sign-in also unlocks PC-compatible Steam Cloud saves, Steam Workshop, and Steam Online lobbies.",
+        p_local_t: "Point to an existing PC folder or ZIP archive",
+        p_local_d: "Works with Steam CE, ZOOM Platform, or standard unpacked NoCD PC installations.",
+        p_local_1: "Copy your PC folder containing Fouc.exe, data.bfs, and streamed.bfs (or a ZIP archive) onto device storage.",
+        p_local_2: "Tap Folder... or ZIP archive... on the launcher Game tab and select it.",
+        p_local_3: "Pick DXVK Vulkan (recommended) or OpenGL ES 3.2, optionally run In-Game Benchmark, and tap Play.",
+        p_mods_t: "Install Steam Workshop mods or Chloe Collection v1.83",
+        p_mods_d: "Keep your Stock career clean while switching freely to Mods or the full Chloe Collection overhaul.",
+        p_mods_1: "For Steam Workshop, open the Mods tab (in launcher or in-game), browse popular mods, and tap Subscribe.",
+        p_mods_2: "For Chloe Collection, open Mods -> Chloe Setup and install directly from URL or local .7z/.zip archive (no PC needed).",
+        p_mods_3: "The native ARM64 Chloe patch automatically filters Windows DLLs and activates 349 Lua hooks with isolated saves.",
+        p_mp_t: "Choose the right multiplayer mode for your session",
+        p_mp_d: "Switch between all four backends directly on the launcher Game tab before launching.",
+        p_mp_1: "Steam Online: official Valve SDR P2P lobbies with PC and Android players (requires owned Steam game).",
+        p_mp_2: "Xenia Netplay: online multiplayer over Xenia-WebServices + STUN/NAT traversal, works on any PC copy without Steam.",
+        p_mp_3: "LAN (Zoom_Lan) & XLink Kai: direct local Wi-Fi play or tunneled global lobbies without Steam.",
+        req_os_l: "OS & CPU:",
+        req_os_v: "Android 11+ (API 30+), ARM64",
+        req_gpu_l: "Graphics:",
+        req_gpu_v: "Vulkan 1.3 (DXVK) or OpenGL ES 3.2",
+        req_disk_l: "Storage:",
+        req_disk_v: "~4 GB base (~12 GB with Chloe Collection)",
+        req_files_l: "Game files:",
+        req_files_v: "Unpacked PC Fouc.exe + .bfs assets",
+        foot_credits: "Built with DXVK 2.4.1 Vulkan, native ARM64 Chloe Collection patch, and GitHub auto-updates.",
+        foot_releases: "Releases",
+        foot_donate: "Support (CloudTips)",
+        foot_legal: "No copyrighted FlatOut: Ultimate Carnage assets are distributed in this repository or APK. FlatOut is a trademark of its respective rights holders; this project is an independent community port."
+      },
+      ru: {
+        skip: "Перейти к содержимому",
+        nav_features: "Возможности",
+        nav_mp: "Мультиплеер",
+        nav_screens: "Скриншоты",
+        nav_install: "Установка",
+        nav_download: "Скачать APK",
+        hero_kicker: "Нативный ПК ARM64 Vulkan порт",
+        hero_title: "FlatOut: Ultimate Carnage на ARM64",
+        hero_lead: "Нативный порт PC-версии для Android (ARM64): DXVK 2.4.1 Vulkan, 14 апскейлеров, SteamPipe и Steam Cloud с ПК, Workshop в игре, 4 режима сети и встроенный ARM64-патч Chloe Collection.",
+        hero_cta_dl: "Скачать актуальный APK",
+        hero_cta_gh: "Репозиторий GitHub",
+        hero_cta_donate: "Поддержать",
+        release_loading: "Проверка последнего релиза на GitHub...",
+        release_fallback: "Последний релиз: FlatOut-UC-PC-Android.apk на GitHub Releases",
+        feat_title: "Полный ПК-движок, настроенный под мобильные GPU",
+        feat_lead: "От бюджетных устройств на Helio G99 с пресетом «Картошка G99» до флагманских планшетов на 60-120 FPS с тенями 4K, нативным MSAA и генерацией кадров.",
+        feat_shot_cap: "Гонка вживую на DXVK 2.4.1 Vulkan: честный масштаб рендера D3D9, OptiScaler + AdaptSharp, DLAA AI и настраиваемое сенсорное управление.",
+        f1_t: "DXVK 2.4.1 Vulkan, 14 апскейлеров и Авто-60",
+        f1_d: "Честный масштаб D3D9 (40%-150%), SGSR v2 / FSR / OptiScaler / NIS, нативный 3D MSAA без мыла HUD, 2x/3x FrameGen, карты теней 4K и бенчмарк в игре с динамическим Авто-60 FPS.",
+        f2_t: "SteamPipe, Steam Cloud и Workshop в игре",
+        f2_d: "Прямая скачка купленной игры из Steam (QR или пароль) в фоне, совместимые с ПК сохранения Steam Cloud и подписка/установка модов Workshop прямо в игре.",
+        f3_t: "Нативный ARM64-патч Chloe Collection",
+        f3_d: "Переключение «Сток / Моды / Chloe» в один клик с отдельными сохранениями, 349 Lua-хуков, потоковый распаковщик .7z/.zip/.bfs и скачивание по URL без ПК.",
+        f4_t: "Редактор HUD, геймпады и автообновления",
+        f4_d: "Перемещение и масштаб миникарты, спидометра и звёзд. Виброотдача геймпада, режим внешнего монитора и прямая установка обновлений APK с GitHub на Android 11-17.",
+        mp_kicker: "Лицензия и NoCD / DRM-free",
+        mp_title: "Четыре сетевых режима и совместимость ПК-копий",
+        mp_lead: "Играйте в официальных лобби Steamworks вместе с игроками на ПК и Android либо запускайте Xenia Netplay, LAN (Zoom_Lan) и XLink Kai без аккаунта Steam.",
+        mt_src: "ПК-версия",
+        mt_steam: "Steam Online и Cloud",
+        mt_alt: "Xenia / LAN / Kai",
+        mt_chloe: "Патч Chloe",
+        mt_r1: "Steam Collector's Edition",
+        mt_r2: "ZOOM Platform (DRM-Free)",
+        mt_r3: "Распакованный NoCD репак",
+        mt_r4: "Дисковый SecuROM (2008 DVD)",
+        mt_yes: "Работает",
+        mt_opt: "При входе в Steam",
+        mt_no: "Нет",
+        mp_note: "Для DRM-free и NoCD версий лаунчер автоматически очищает лишние записи в filesystem/patch и сразу открывает Xenia Netplay, LAN и XLink Kai.",
+        mp_shot_t: "Аккаунт Steam, QR-вход и Steam Cloud с ПК",
+        mp_shot_d: "Скачивание и загрузка сохранений с защитой от перезаписи прогресса",
+        gal_title: "Реальные скриншоты с Android-устройств",
+        gal_lead: "Нажмите на любой скриншот, чтобы рассмотреть в полном разрешении. Все кадры сняты напрямую на OnePlus и Xiaomi Pad 5.",
+        g1_t: "Гараж в 60.8 FPS и мод 4K HUD",
+        g1_d: "Нативный рендер 2354x1080 на DXVK Vulkan с 16x AF и полупрозрачным оверлеем кнопок",
+        g2_t: "Главный экран лаунчера и сеть",
+        g2_d: "Загрузка SteamPipe, импорт папки/ZIP, выбор Steam / Xenia / LAN / XLink Kai, обновления GitHub",
+        g3_t: "Графика и бенчмарк Авто-60",
+        g3_d: "DXVK Vulkan / GLES 3.2, 14 апскейлеров, Авто 30/60/120, пресет «Картошка G99»",
+        g4_t: "Steam Workshop прямо в игре",
+        g4_d: "Поиск, подписка и фоновая установка модов внутри FlatOut",
+        g6_t: "ARM64-патч Chloe Collection",
+        g6_d: "Профили Сток / Моды / Chloe и встроенный загрузчик .7z по ссылке",
+        inst_title: "Быстрый старт: установка, моды и сеть",
+        inst_lead: "Установите подписанный APK и укажите файлы PC-версии FlatOut: Ultimate Carnage из Steam или памяти устройства.",
+        t_steam: "Через Steam",
+        t_local: "Папка / ZIP",
+        t_mods: "Workshop и Chloe",
+        t_mp: "Мультиплеер",
+        p_steam_t: "Прямая загрузка из Steam через SteamPipe",
+        p_steam_d: "Компьютер не нужен, если на вашем аккаунте Steam есть FlatOut: Ultimate Carnage Collector's Edition (AppID 12360).",
+        p_steam_1: "Установите FlatOut-UC-PC-Android.apk и откройте лаунчер.",
+        p_steam_2: "Нажмите «Скачать из Steam» и войдите по QR-коду Steam Mobile или логину/паролю.",
+        p_steam_3: "Загрузка идёт в фоне с прогрессом в шторке и автодокачкой при обрыве связи.",
+        p_steam_4: "Вход также открывает Steam Cloud с ПК, Steam Workshop и официальный онлайн Steam.",
+        p_local_t: "Импорт из папки ПК-версии или ZIP-архива",
+        p_local_d: "Поддерживаются Steam CE, ZOOM Platform и стандартные распакованные NoCD репаки.",
+        p_local_1: "Скопируйте папку игры с Fouc.exe, data.bfs и streamed.bfs (или ZIP-архив) в память устройства.",
+        p_local_2: "На вкладке «Игра» нажмите «Папка...» или «ZIP-архив...» и выберите файлы.",
+        p_local_3: "Выберите DXVK Vulkan (рекомендуется) или OpenGL ES 3.2, при желании пройдите бенчмарк и нажмите «Играть».",
+        p_mods_t: "Установка модов Steam Workshop и Chloe Collection v1.83",
+        p_mods_d: "Основная карьера в «Стоке» остаётся нетронутой благодаря изолированным профилям сохранений.",
+        p_mods_1: "Для Steam Workshop откройте вкладку «Моды» (в лаунчере или игре), выберите мод и нажмите «Подписаться».",
+        p_mods_2: "Для Chloe Collection перейдите в «Моды -> Chloe установка» и загрузите мод напрямую по URL или из локального .7z/.zip.",
+        p_mods_3: "Встроенный ARM64-патч Chloe сам отфильтрует Windows DLL и активирует 349 Lua-хуков.",
+        p_mp_t: "Выбор подходящего сетевого режима",
+        p_mp_d: "Переключайте все четыре режима прямо на вкладке «Игра» перед запуском.",
+        p_mp_1: "Steam Online: официальные лобби Valve SDR P2P с игроками на ПК и Android (нужна купленная игра).",
+        p_mp_2: "Xenia Netplay: онлайн-лобби через Xenia-WebServices + STUN/NAT, работает на любой копии без Steam.",
+        p_mp_3: "LAN (Zoom_Lan) и XLink Kai: локальная сеть по Wi-Fi или глобальное туннелирование без Steam.",
+        req_os_l: "ОС и CPU:",
+        req_os_v: "Android 11+ (API 30+), ARM64",
+        req_gpu_l: "Графика:",
+        req_gpu_v: "Vulkan 1.3 (DXVK) или OpenGL ES 3.2",
+        req_disk_l: "Память:",
+        req_disk_v: "~4 ГБ базовая (~12 ГБ с Chloe Collection)",
+        req_files_l: "Файлы игры:",
+        req_files_v: "Распакованные ПК Fouc.exe + .bfs",
+        foot_credits: "DXVK 2.4.1 Vulkan, нативный ARM64-патч Chloe Collection и автообновления с GitHub.",
+        foot_releases: "Релизы",
+        foot_donate: "Поддержать (CloudTips)",
+        foot_legal: "Защищённые авторским правом файлы FlatOut: Ultimate Carnage не распространяются в репозитории и APK. Права на FlatOut принадлежат их правообладателям."
+      }
+    };
+
+    const GALLERY_ITEMS = [
+      { src: "assets/screen-race.jpg", titleEn: "Live Race on DXVK 2.4.1 Vulkan", titleRu: "Гонка вживую на DXVK 2.4.1 Vulkan" },
+      { src: "assets/screen-garage.jpg", titleEn: "60.8 FPS Garage & 4K HUD Mod", titleRu: "Гараж в 60.8 FPS и мод 4K HUD" },
+      { src: "assets/screen-launcher.jpg", titleEn: "Launcher Hub & Multiplayer Modes", titleRu: "Лаунчер и выбор сетевых режимов" },
+      { src: "assets/screen-graphics.jpg", titleEn: "DXVK Graphics, Upscalers & Auto-60 Benchmark", titleRu: "Графика DXVK, апскейлеры и бенчмарк Авто-60" },
+      { src: "assets/screen-workshop.jpg", titleEn: "In-Game Steam Workshop Browser", titleRu: "Steam Workshop прямо в игре" },
+      { src: "assets/screen-cloud.jpg", titleEn: "Steam Account & PC Steam Cloud Sync", titleRu: "Аккаунт Steam и синхронизация Steam Cloud" },
+      { src: "assets/screen-chloe.jpg", titleEn: "Chloe Collection ARM64 Patch & Netplay", titleRu: "ARM64-патч Chloe Collection и сеть" }
+    ];
+
+    let currentLang = "en";
+    let releaseInfo = null;
+    let activeGalleryIdx = 0;
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem("fouc_lang");
+      if (saved === "ru" || saved === "en") return saved;
+      return (navigator.language || "").toLowerCase().startsWith("ru") ? "ru" : "en";
+    }
+
+    function renderReleaseMeta() {
+      const meta = document.getElementById("releaseMeta");
+      const heroBtn = document.getElementById("heroDownloadBtn");
+      const headerBtn = document.getElementById("headerDownloadBtn");
+      if (!releaseInfo) {
+        meta.textContent = I18N[currentLang].release_fallback;
+        return;
+      }
+      heroBtn.href = releaseInfo.url;
+      headerBtn.href = releaseInfo.url;
+      const dateStr = releaseInfo.date ? ` (${releaseInfo.date})` : "";
+      const sizeStr = releaseInfo.sizeMb ? ` | ${releaseInfo.sizeMb} MB` : "";
+      meta.textContent = currentLang === "ru"
+        ? `Актуальный релиз: ${releaseInfo.tag}${dateStr} | ${releaseInfo.assetName}${sizeStr}`
+        : `Latest release: ${releaseInfo.tag}${dateStr} | ${releaseInfo.assetName}${sizeStr}`;
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      localStorage.setItem("fouc_lang", lang);
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      });
+
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.title = lang === "ru"
+        ? "FlatOut: Ultimate Carnage - Нативный ПК ARM64 Порт"
+        : "FlatOut: Ultimate Carnage - Native PC ARM64 Port";
+
+      renderReleaseMeta();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    // Accessible Tabs
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function activateTab(tab) {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+      });
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const next = tabs[(idx + 1) % tabs.length];
+          activateTab(next);
+          next.focus();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          activateTab(prev);
+          prev.focus();
+        }
+      });
+    });
+
+    // Native <dialog closedby="any"> Lightbox + Safari fallback
+    const dialog = document.getElementById("lightboxDialog");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lightboxTitle");
+
+    function showGalleryItem(idx) {
+      activeGalleryIdx = (idx + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      const item = GALLERY_ITEMS[activeGalleryIdx];
+      const title = currentLang === "ru" ? item.titleRu : item.titleEn;
+      lbImg.src = item.src;
+      lbImg.alt = title;
+      lbTitle.textContent = title;
+    }
+
+    document.querySelectorAll("[data-gallery-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showGalleryItem(Number(btn.dataset.galleryIdx));
+        dialog.showModal();
+      });
+    });
+
+    document.getElementById("lbPrev").addEventListener("click", () => showGalleryItem(activeGalleryIdx - 1));
+    document.getElementById("lbNext").addEventListener("click", () => showGalleryItem(activeGalleryIdx + 1));
+    document.getElementById("lbClose").addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") showGalleryItem(activeGalleryIdx - 1);
+      if (e.key === "ArrowRight") showGalleryItem(activeGalleryIdx + 1);
+    });
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!inside) dialog.close();
+      });
+    }
+
+    async function loadLatestRelease() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const apk = assets.find((a) => /\.apk$/i.test(a.name));
+        releaseInfo = {
+          tag: data.tag_name || "v1.0.1",
+          date: data.published_at ? data.published_at.slice(0, 10) : "",
+          url: apk ? apk.browser_download_url : (data.html_url || FALLBACK_RELEASE_URL),
+          assetName: apk ? apk.name : "FlatOut-UC-PC-Android.apk",
+          sizeMb: apk && apk.size ? Math.round(apk.size / (1024 * 1024)) : null
+        };
+      } catch (_) {
+        releaseInfo = null;
+      }
+      renderReleaseMeta();
+    }
+
+    applyLang(detectInitialLang());
+    loadLatestRelease();
+  </script>
+</body>
+</html>
